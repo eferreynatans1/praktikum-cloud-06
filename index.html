@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Nilai Akhir</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 400px;
+      margin: 50px auto;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      background-color: #0070f3;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #0051a2;
+    }
+    #hasil {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f4f4f4;
+      border-radius: 5px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Hitung Nilai Akhir</h2>
+  
+  <label for="tugas">Nilai Tugas:</label>
+  <input type="number" id="tugas" placeholder="Masukkan nilai tugas (0-100)" required>
+
+  <label for="uts">Nilai UTS:</label>
+  <input type="number" id="uts" placeholder="Masukkan nilai UTS (0-100)" required>
+
+  <label for="uas">Nilai UAS:</label>
+  <input type="number" id="uas" placeholder="Masukkan nilai UAS (0-100)" required>
+
+  <button onclick="hitungNilai()">Hitung Nilai</button>
+
+  <div id="hasil">
+    <p><strong>Nilai Akhir:</strong> <span id="nilaiAkhir">-</span></p>
+    <p><strong>Predikat:</strong> <span id="predikat">-</span></p>
+  </div>
+
+  <script>
+    async function hitungNilai() {
+      const tugas = document.getElementById('tugas').value;
+      const uts = document.getElementById('uts').value;
+      const uas = document.getElementById('uas').value;
+
+      if (tugas === '' || uts === '' || uas === '') {
+        alert('Harap isi semua nilai terlebih dahulu!');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/nilai', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ tugas, uts, uas })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          document.getElementById('nilaiAkhir').innerText = data.nilaiAkhir;
+          document.getElementById('predikat').innerText = data.predikat;
+          document.getElementById('hasil').style.display = 'block';
+        } else {
+          alert('Error: ' + data.message);
+        }
+      } catch (error) {
+        alert('Gagal menghubungi server API.');
+        console.error(error);
+      }
+    }
+  </script>
+
+</body>
+</html>
